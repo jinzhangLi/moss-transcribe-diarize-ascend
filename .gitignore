@@ -1,0 +1,20 @@
+# Python caches and virtualenvs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local env overrides
+.env
+.env.*
+
+# Local weights and run outputs (never commit; provision via deploy.sh model)
+models/
+model/
+logs/
+*.log
+
+# Optional pre-fetched offline build tarball (fetch via 910b/scripts/fetch_omni_source.sh)
+910b/vendor/sglang-omni.tar.gz
+910b/vendor/*.bak

@@ -1,0 +1,36 @@
+# 910B (Ascend NPU) pipeline overrides for MOSS-Transcribe-Diarize.
+# Keys under `engine` pass through to SGLang NPU ServerArgs.
+# Pattern mirrors sglang-omni official examples/configs/qwen3_tts_0_6b_npu.yaml,
+# and must disable MOSS-TD's stock enable_torch_compile default.
+
+config_cls: MossTranscribeDiarizePipelineConfig
+model_path: /models/MOSS-Transcribe-Diarize
+
+stages:
+  asr:
+    # 容器内逻辑卡号；物理卡由 CARD / ASCEND_RT_VISIBLE_DEVICES 选择
+    gpu: 0
+    factory:
+      # 同一文件重复上传曾卡死：encoder LRU 缓存命中的 side-stream 异步
+      # H2D 回传在 NPU 上死锁，置 0 关闭。
+      encoder_cache_size_bytes: 0
+      # encoder graph 是按 bucket 懒捕获的：NPU 上 Whisper Conv2D 捕获必败，
+      # 失败还把 stream 留在 captureActive 态 -> 并发死锁。空列表 = 不捕任何
+      # encoder graph，encoder 恒走 eager。（已核对源码：[] 会穿透 free-form
+      # 透传 -> stages.py buckets=[] -> init_encoder_graphs 早退，确实生效。）
+      encoder_chunk_buckets: []
+      device: "npu:0"
+    engine:
+      attention_backend: ascend
+      sampling_backend: pytorch
+      # 不要加 disable_cuda_graph:true —— 它是 encoder+decode graph 的总开关，
+      # 设了会连 decode graph 一起杀掉（吞吐 100+ 掉到 ~20 tok/s）。
+      # encoder graph 已由上面的空 bucket 关闭，这里保留 decode graph。
+      # decode graph 并发死锁（py-spy 实证：replay_with_input_update 里 update
+      # 线程与主线程 replay 争用同一张图，卡在 graph_task_update_end）不在此处
+      # 关，而由 patches/serialize_npu_graph_input_update.py 在镜像内改成串行修掉。
+      cuda_graph_backend_prefill: disabled
+      disable_overlap_schedule: true
+      enable_torch_compile: false
+      mem_fraction_static: 0.50
+      max_running_requests: 8

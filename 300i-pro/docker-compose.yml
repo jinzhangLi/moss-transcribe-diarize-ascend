@@ -1,0 +1,24 @@
+services:
+  moss-310p:
+    container_name: moss-310p
+    build: .
+    image: ${IMAGE:-moss-td-300i-pro:latest}
+    privileged: true
+    # 挂 Docker 默认网桥，不新建 compose 项目网络。
+    network_mode: bridge
+    shm_size: 16g
+    environment:
+      ASCEND_GLOBAL_LOG_LEVEL: 0
+      ASCEND_SLOG_PRINT_TO_STDOUT: 1
+      ASCEND_RT_VISIBLE_DEVICES: "${CARD:-0}"
+      ASCEND_VISIBLE_DEVICES: "${CARD:-0}"
+      DECODER_BACKEND: "${DECODER_BACKEND:-atbv3}"
+      MAX_NEW_TOKENS: "${MAX_NEW_TOKENS:-}"
+    volumes:
+      - ${MODEL_DIR:-./models}:/models/MOSS-Transcribe-Diarize:ro
+      - /usr/local/Ascend/driver:/usr/local/Ascend/driver:ro
+      - /usr/local/dcmi:/usr/local/dcmi:ro
+      - /etc/ascend_install.info:/etc/ascend_install.info:ro
+      - /usr/local/sbin/npu-smi:/usr/local/bin/npu-smi:ro
+    ports:
+      - "${PORT:-41008}:8000"

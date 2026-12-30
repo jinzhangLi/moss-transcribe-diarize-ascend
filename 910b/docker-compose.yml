@@ -1,0 +1,26 @@
+services:
+  moss-910b:
+    container_name: moss-td
+    image: moss-td-910b:latest
+    privileged: true
+    # 挂 Docker 默认网桥，不新建 compose 项目网络。
+    network_mode: bridge
+    ipc: host
+    shm_size: 16g
+    environment:
+      ASCEND_RT_VISIBLE_DEVICES: "${CARD:-0}"
+      ASCEND_VISIBLE_DEVICES: "${CARD:-0}"
+    volumes:
+      - ${MODEL_DIR:-/data/models/MOSS-Transcribe-Diarize}:/models/MOSS-Transcribe-Diarize:ro
+      - ./configs/moss_td_npu.yaml:/app/configs/moss_td_npu.yaml:ro
+    ports:
+      - "${PORT:-41008}:8000"
+    entrypoint: ["sgl-omni"]
+    command:
+      - serve
+      - --model-path
+      - /models/MOSS-Transcribe-Diarize
+      - --config
+      - /app/configs/moss_td_npu.yaml
+      - --port
+      - "8000"
