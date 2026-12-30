@@ -3,6 +3,13 @@
 在 910B 上用 sglang-omni（SGLang 官方 omni 分支）启动 MOSS-Transcribe-Diarize 0.9B，
 暴露 OpenAI 兼容 `/v1/audio/transcriptions` 端点。
 
+> **上游关系**：本目录是上游 [OpenMOSS/MOSS-Transcribe-Diarize](https://github.com/OpenMOSS/MOSS-Transcribe-Diarize)
+> 官方推荐的推理后端 `sglang-omni` 在昇腾 910B 上的下游部署封装。模型权重来自官方源
+> （ModelScope `openmoss/MOSS-Transcribe-Diarize`），`sglang-omni` 源码构建时从
+> [sgl-project/sglang-omni](https://github.com/sgl-project/sglang-omni) 拉取锁定 commit，均不随本仓库 git 分发；
+> 本目录只新增 NPU 参数配置（`configs/`）与运行时补丁（`patches/`）。完整上下游映射见
+> [根 README](../README.md) 的「与上游仓库的关系」一节。
+
 ## 结论与依据
 
 - MOSS-TD 的 sglang 实现在 [sgl-project/sglang-omni](https://github.com/sgl-project/sglang-omni)

@@ -1,0 +1,11 @@
+moss-transcribe-diarize-ascend
+Copyright 2026 jinzhangLi and contributors
+
+Third-party attributions:
+* Model and official reference code: MOSS-Transcribe-Diarize by OpenMOSS Team
+  (https://github.com/OpenMOSS/MOSS-Transcribe-Diarize), Apache License 2.0.
+  Model weights are downloaded from the official ModelScope/HuggingFace repositories at deployment time
+  and are not redistributed in this repository.
+* SGLang Omni (https://github.com/sgl-project/sglang-omni), Apache License 2.0.
+  300i-pro/transcript.py contains segment parsing logic ported from sglang-omni's
+  MossTranscribeDiarizeAdapter. The 910b/Dockerfile downloads and installs sglang-omni from upstream.

@@ -8,6 +8,12 @@
 
 权重一律由宿主机目录**只读挂载**进容器，服务启动过程不联网、不下载。
 
+> **上游关系**：本目录是上游官方仓库 [OpenMOSS/MOSS-Transcribe-Diarize](https://github.com/OpenMOSS/MOSS-Transcribe-Diarize)
+> 在 310P 上的下游推理适配（非官方仓库，不改权重、不分发权重文件）。权重内的模型 remote code 原样使用，
+> 与上游的差异集中在 transformers 4.51 兼容垫片（`runtime.py`）、`ascend310p` 自定义 attention（`attention.py`）
+> 和 ATB V3 解码器（`atb_*decoder.py`）；分段解析移植自 sglang-omni 适配器（`transcript.py`，见根目录 `NOTICE`）。
+> 完整上下游映射与升级注意事项见[根 README](../README.md) 的「与上游仓库的关系」一节。
+
 ## 与 910B 版的差异
 
 | | 910B | 300I Pro |
